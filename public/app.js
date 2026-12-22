@@ -981,3 +981,30 @@ function renderCertificate(){ return '<div class="empty">\u00c0 venir.</div>'; }
 
 /* ======================= BOOT ======================= */
 initApp();
+/* ===== BOUTONS DE RETOUR ===== */
+const renderLessonBase = renderLesson;
+renderLesson = function(){
+  const i = CHAPTERS.findIndex(c => c.id === S.lesson.chapterId);
+  return `<div class="row gap8" style="flex-wrap:wrap;margin-bottom:12px;">
+    <button class="btn btn-ghost btn-sm" id="backList">☰ Toutes les leçons</button>
+    ${i > 0 ? '<button class="btn btn-ghost btn-sm" id="backChapter">⏮ Leçon précédente</button>' : ''}
+    ${S.lesson.stepIndex > 0 ? '<button class="btn btn-ghost btn-sm" id="backStep">← Étape précédente</button>' : ''}
+  </div>` + renderLessonBase();
+};
+
+const attachLessonBase = attachLesson;
+attachLesson = function(){
+  attachLessonBase();
+  const i = CHAPTERS.findIndex(c => c.id === S.lesson.chapterId);
+  const list = document.getElementById('backList');
+  if(list) list.onclick = () => go('map');
+  const chapter = document.getElementById('backChapter');
+  if(chapter) chapter.onclick = () => startLesson(CHAPTERS[i - 1].id);
+  const step = document.getElementById('backStep');
+  if(step) step.onclick = () => {
+    S.lesson.stepIndex--;
+    S.lesson.exIndex = 0;
+    S.lesson.correctCount = 0;
+    render();
+  };
+};
