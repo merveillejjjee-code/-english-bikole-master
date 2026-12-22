@@ -1,20 +1,30 @@
+import { useEffect, useRef } from 'react';
 import Head from 'next/head';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../lib/auth';
 import prisma from '../lib/prisma';
 
 export default function Dashboard({ user }) {
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (window.__EM_LOADED__) {
+      window.location.reload();
+      return;
+    }
+    window.__EM_LOADED__ = true;
+    window.__EM_USER__ = user;
+    const script = document.createElement('script');
+    script.src = '/app.js';
+    document.body.appendChild(script);
+  }, [user]);
+
   return (
     <>
       <Head><title>English BIKOLE Master</title></Head>
       <div id="app"></div>
-      <script
-        id="em-user-data"
-        dangerouslySetInnerHTML={{
-          __html: `window.__EM_USER__ = ${JSON.stringify(user).replace(/</g, '\\u003c')};`,
-        }}
-      />
-      <script src="/app.js" defer></script>
     </>
   );
 }
