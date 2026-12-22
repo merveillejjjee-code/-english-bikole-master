@@ -50,7 +50,10 @@ export default function AdminPanel() {
       <div className="admin-wrap">
         <div className="admin-topbar">
           <h1 style={{ fontSize: 20 }}>Administration</h1>
-          <Link href="/dashboard" className="btn btn-ghost btn-sm">← Retour au tableau de bord</Link>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link href="/register" className="btn btn-primary btn-sm">+ Créer un compte</Link>
+            <Link href="/dashboard" className="btn btn-ghost btn-sm">← Retour au tableau de bord</Link>
+          </div>
         </div>
         {error && <p className="error-text">{error}</p>}
         {loading ? (
