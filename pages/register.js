@@ -10,11 +10,13 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
+    setSuccess('');
     setLoading(true);
     try {
       const res = await fetch('/api/register', {
@@ -25,20 +27,19 @@ export default function Register() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Une erreur est survenue.');
-        setLoading(false);
-        return;
+      } else if (data.byAdmin) {
+        setSuccess(`Compte créé pour ${email}.`);
+        setName('');
+        setEmail('');
+        setPassword('');
+      } else {
+        await signIn('credentials', { redirect: false, email, password });
+        router.push('/dashboard');
       }
-      const signInRes = await signIn('credentials', { redirect: false, email, password });
-      setLoading(false);
-      if (signInRes && signInRes.error) {
-        router.push('/login');
-        return;
-      }
-      router.push('/dashboard');
     } catch (err) {
       setError('Une erreur est survenue.');
-      setLoading(false);
     }
+    setLoading(false);
   }
 
   return (
@@ -54,11 +55,12 @@ export default function Register() {
           <label className="field-label">Mot de passe (8 caractères minimum)</label>
           <input className="text-input" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <p className="error-text">{error}</p>}
+          {success && <p className="small muted">{success}</p>}
           <button className="btn btn-primary" type="submit" disabled={loading} style={{ width: '100%', marginTop: 14 }}>
-            {loading ? 'Création…' : 'Créer mon compte'}
+            {loading ? 'Création…' : 'Créer le compte'}
           </button>
           <p className="small muted" style={{ marginTop: 14 }}>
-            Déjà inscrit(e) ? <Link href="/login">Se connecter</Link>
+            <Link href="/dashboard">Retour au tableau de bord</Link> · <Link href="/login">Se connecter</Link>
           </p>
         </form>
       </div>
